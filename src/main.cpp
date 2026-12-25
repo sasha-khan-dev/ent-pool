@@ -47,6 +47,5 @@ int main()
     std::cout << "Tree 2: " << "Entity ID  " << tree_2; // Должно быть снова 0
     if(reg.has<Position>(tree_2)) std::cout << " has Position ";
     if(reg.has<Velocity>(tree_2)) std::cout << "Velocity component\n";
-    else std::cout << "component\n";
 
 }

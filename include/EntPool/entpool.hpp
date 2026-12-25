@@ -36,7 +36,7 @@ private:
 public:
     bool has(Entity entity) const override
     {
-        return entity < _sparse.size() && entity != invalid_index;  
+        return entity < _sparse.size() && _sparse[entity] != invalid_index;
     }
     
     // Добавить компонент в пул
