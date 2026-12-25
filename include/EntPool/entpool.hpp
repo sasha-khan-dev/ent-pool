@@ -181,6 +181,40 @@ public:
             func(entity, sparse_setT->get(entity));
         }
     }
+    // Проходит по всем Энтити с компонентами T1 и T2
+    template<typename T1, typename T2, typename Func>
+    void each(Func&& func)
+    {
+        auto* sparse_setT1 = find_pool<T1>();
+        auto* sparse_setT2 = find_pool<T2>();
+        if (!sparse_setT1 || !sparse_setT2) return;
+
+        const auto& entities = sparse_setT1->entities();
+        for (std::size_t i = entities.size(); i > 0; --i)
+        {
+            Entity entity = entities[i - 1];
+            if (sparse_setT2->has(entity))
+            {
+                func(entity, sparse_setT1->get(entity), sparse_setT2->get(entity));
+            }
+        }
+    }
+// Проходит по всем Энтити с компонентами T1, T2 и T3
+    template <typename T1, typename T2, typename T3, typename Func>
+    void each(Func&& func) {
+        auto* sparse_setT1 = find_pool<T1>();
+        auto* sparse_setT2 = find_pool<T2>();
+        auto* sparse_setT3 = find_pool<T3>();
+        if (!sparse_setT1 || !sparse_setT2 || !sparse_setT3) return;
+
+        const auto& entities = sparse_setT1->entities();
+        for (std::size_t i = entities.size(); i > 0; --i) {
+            Entity entity = entities[i - 1];
+            if (sparse_setT2->has(entity) && sparse_setT3->has(entity)) {
+                func(entity, sparse_setT1->get(entity), sparse_setT2->get(entity), sparse_setT3->get(entity));
+            }
+        }
+    }
 };
 
 
