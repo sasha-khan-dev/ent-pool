@@ -62,7 +62,7 @@ public:
     }
 
     // Удалить компонент по ID Энтити
-    void remove(Entity entity)
+    void remove(Entity entity) override
     {
         if(!has(entity))
             return;
@@ -145,7 +145,7 @@ public:
     template<typename T>
     T& add(Entity entity, T componet)
     {
-        return get_or_create_pool().add(entity, std::move(componet));
+        return get_or_create_pool<T>().add(entity, std::move(componet));
     }
     // Удаляет компонент T у Энтити
     template<typename T>
