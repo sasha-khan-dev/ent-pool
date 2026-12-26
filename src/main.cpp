@@ -1,51 +1,45 @@
 #include "EntPool/entpool.hpp"
 #include <iostream>
 
-struct Position
-{
+struct Position {
     float x = 0.0f;
     float y = 0.0f;
 };
 
-struct Velocity
-{
+struct Velocity {
     float dx = 0.0f;
     float dy = 0.0f;
 };
 
-struct Boss
-{
-    int hp = 100;
-    int rage_level = 1;
-    float speed_multiplier = 1.0f;
+struct Boss {
+    float speed_multiplier = 2.0f;
 };
 
-
-
-int main()
-{
+int main() {
     entpool::Registry reg;
-    entpool::Entity player = reg.create();
-    reg.add(player, Position{.x = 5.0f, .y = 10.0f});
-    reg.add(player, Velocity{.dx = 4.0f, .dy = 4.0f});
 
-    entpool::Entity tree = reg.create();
-    reg.add(tree, Position{-6.0f, 8.0f});
-    
-    entpool::Entity barrel = reg.create();
-    reg.add(barrel, Position{});
-    reg.add(barrel, Velocity{});
+    // Создание Энтити Босса
+    auto boss = reg.create();
+    reg.add(boss, Position{0.0f, 0.0f});
+    reg.add(boss, Velocity{1.5f, 1.0f});
+    reg.add(boss, Boss{2.5f});
 
-    std::cout << "Created 3 Entity\n";
-    std::cout << "Player: " << "Entity ID  " << player;
-    if(reg.has<Position>(player)) std::cout << " has Position ";
-    if(reg.has<Velocity>(player)) std::cout << "Velocity component\n";
-    else std::cout << "component\n";
+    // Создание статичного дерева (Position only)
+    auto tree = reg.create();
+    reg.add(tree, Position{50.0f, 50.0f});
 
-    reg.destroy(player);
-    entpool::Entity tree_2 = reg.create();
-    std::cout << "Tree 2: " << "Entity ID  " << tree_2; // Должно быть снова 0
-    if(reg.has<Position>(tree_2)) std::cout << " has Position ";
-    if(reg.has<Velocity>(tree_2)) std::cout << "Velocity component\n";
+    // Обновить только сущности, у которых есть компоненты Position, Velocity и Boss
+    const float dt = 0.016f;  // Время одного кадра при 60 fps
+    reg.each<Position, Velocity, Boss>([dt](entpool::Entity id, Position& pos, Velocity& vel, Boss& boss_data) {
+        pos.x += vel.dx * boss_data.speed_multiplier * dt;
+        pos.y += vel.dy * boss_data.speed_multiplier * dt;
+        std::cout << "Boss " << id << " moved to (" << pos.x << ", " << pos.y << ")\n";
+    });
 
+    // Удаление сущности и переиспользование её ID
+    reg.destroy(boss);
+    auto recycled = reg.create();
+    std::cout << "Recycled entity ID: " << recycled << "\n";
+
+    return 0;
 }
